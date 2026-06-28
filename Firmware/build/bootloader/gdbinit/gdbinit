@@ -1,0 +1,2 @@
+source F:/ESP/DATN/build/bootloader/gdbinit/symbols
+source F:/ESP/DATN/build/bootloader/gdbinit/connect

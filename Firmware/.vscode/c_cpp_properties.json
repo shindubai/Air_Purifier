@@ -1,0 +1,32 @@
+{
+    "configurations": [
+        {
+            "name": "Win32",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "F:/ESP/**",
+                "F:/ESP/Espressif/frameworks/esp-idf-v5.4.1/components/freertos/FreeRTOS-Kernel-SMP/include",
+                "${workspaceFolder}/components/dht11",
+                "F:/ESP/Espressif/frameworks/esp-idf-v5.4.1/components/esp_timer/include",
+                "F:/ESP/Espressif/frameworks/esp-idf-v5.4.1/components/esp_rom/esp32/include/esp32",
+                "${workspaceFolder}/components/dht11/include",
+                "F:/ESP/Espressif/frameworks/esp-idf-v5.4.1/components/esp_http_client/include",
+                "F:/ESP/Espressif/frameworks/esp-idf-v5.4.1/components/lwip/include",
+                "F:/ESP/AirSENSE_ESP32-IDF_RTOS-main/component/PMS7003",
+                "F:/ESP/Espressif/frameworks/esp-idf-v5.4.1/components/esp_adc/include",
+                "${workspaceFolder}/components/mq135/include",
+                "F:/ESP/Espressif/frameworks/esp-idf-v5.4.1/components/driver/i2c/include"
+            ],
+            "defines": [
+                "_DEBUG",
+                "UNICODE",
+                "_UNICODE"
+            ],
+            "compilerPath": "C:\\msys64\\ucrt64\\bin\\gcc.exe",
+            "cStandard": "c17",
+            "cppStandard": "gnu++17",
+            "intelliSenseMode": "windows-gcc-x64"
+        }
+    ],
+    "version": 4
+}

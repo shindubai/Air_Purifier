@@ -1,0 +1,789 @@
+/* ==========================================================================
+   1. ĐỊNH NGHĨA BIẾN MÀU SẮC — LIGHT MODE HIỆN ĐẠI
+   ========================================================================== */
+:root {
+    /* Nền sáng, sạch */
+    --bg-base:        #f0f4f8;
+    --bg-surface:     #ffffff;
+    --bg-card:        #ffffff;
+    --bg-card-hover:  #f8faff;
+
+    /* Viền tinh tế */
+    --border:         rgba(0, 0, 0, 0.07);
+    --border-accent:  rgba(0, 0, 0, 0.14);
+
+    /* Chữ */
+    --text-primary:   #1a1d2e;
+    --text-secondary: #64748b;
+    --text-muted:     #94a3b8;
+
+    /* Accent — Cyan (PM2.5) */
+    --accent-cyan:        #0ea5e9;
+    --accent-cyan-dim:    rgba(14, 165, 233, 0.10);
+    --accent-cyan-glow:   rgba(14, 165, 233, 0.22);
+
+    /* Accent — Green (CO2 / OK) */
+    --accent-green:       #10b981;
+    --accent-green-dim:   rgba(16, 185, 129, 0.10);
+    --accent-green-glow:  rgba(16, 185, 129, 0.22);
+
+    /* Accent — Amber (Timer / Cảnh báo) */
+    --accent-amber:       #f59e0b;
+    --accent-amber-dim:   rgba(245, 158, 11, 0.12);
+
+    /* Accent — Red (Cảnh báo nguy hiểm) */
+    --accent-red:         #ef4444;
+    --accent-red-dim:     rgba(239, 68, 68, 0.10);
+    --accent-red-glow:    rgba(239, 68, 68, 0.22);
+
+    /* Bóng đổ Card */
+    --shadow-card:  0 2px 12px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.05);
+    --shadow-hover: 0 8px 28px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+
+    /* Font & Bo góc */
+    --font-main:    'Inter', system-ui, -apple-system, sans-serif;
+    --radius-lg:    18px;
+    --radius-md:    12px;
+    --radius-sm:    8px;
+    --transition:   all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Reset */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: var(--font-main);
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   2. BỐ CỤC CHÍNH (LAYOUT)
+   ========================================================================== */
+
+.sidebar {
+    width: 240px;
+    background-color: var(--bg-surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; bottom: 0; left: 0;
+    z-index: 100;
+    transition: var(--transition);
+    box-shadow: 2px 0 12px rgba(0,0,0,0.05);
+}
+
+.main {
+    margin-left: 240px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100vh;
+}
+
+.header {
+    height: 68px;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+}
+
+.header-title h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.header-title p {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 2px;
+}
+
+.page {
+    padding: 28px 32px;
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* ==========================================================================
+   3. CARD
+   ========================================================================== */
+
+.card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-card);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.card:hover {
+    background-color: var(--bg-card-hover);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+}
+
+.card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+/* ==========================================================================
+   4. SENSOR CARDS
+   ========================================================================== */
+
+.sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.sensor-card {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Dải màu gradient trên đỉnh card */
+.sensor-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.sensor-card.pm25::before  { background: linear-gradient(90deg, var(--accent-cyan), #38bdf8); }
+.sensor-card.co2::before   { background: linear-gradient(90deg, var(--accent-green), #34d399); }
+
+.sensor-card.pm25:hover {
+    border-color: var(--accent-cyan);
+    box-shadow: var(--shadow-hover), 0 0 0 1px var(--accent-cyan-dim);
+}
+.sensor-card.co2:hover {
+    border-color: var(--accent-green);
+    box-shadow: var(--shadow-hover), 0 0 0 1px var(--accent-green-dim);
+}
+
+.sensor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.sensor-title {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-secondary);
+    font-weight: 700;
+}
+
+.sensor-icon-wrapper {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.pm25  .sensor-icon-wrapper { background: var(--accent-cyan-dim);  }
+.co2   .sensor-icon-wrapper { background: var(--accent-green-dim); }
+
+.sensor-value-group {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.sensor-value {
+    font-size: 2.4rem;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    color: var(--text-primary);
+    line-height: 1;
+}
+
+.pm25 .sensor-value { color: var(--accent-cyan); }
+.co2  .sensor-value { color: var(--accent-green); }
+
+.sensor-unit {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+/* AQI Dynamic Color Levels */
+.aqi-good {
+    --aqi-color: #10b981;
+    --aqi-color-dim: rgba(16, 185, 129, 0.1);
+    --aqi-color-glow: rgba(16, 185, 129, 0.2);
+}
+.aqi-moderate {
+    --aqi-color: #eab308;
+    --aqi-color-dim: rgba(234, 179, 8, 0.1);
+    --aqi-color-glow: rgba(234, 179, 8, 0.2);
+}
+.aqi-unhealthy-sensitive {
+    --aqi-color: #f97316;
+    --aqi-color-dim: rgba(249, 115, 22, 0.1);
+    --aqi-color-glow: rgba(249, 115, 22, 0.2);
+}
+.aqi-unhealthy {
+    --aqi-color: #ef4444;
+    --aqi-color-dim: rgba(239, 68, 68, 0.1);
+    --aqi-color-glow: rgba(239, 68, 68, 0.2);
+}
+.aqi-very-unhealthy {
+    --aqi-color: #8b5cf6;
+    --aqi-color-dim: rgba(139, 92, 246, 0.1);
+    --aqi-color-glow: rgba(139, 92, 246, 0.2);
+}
+.aqi-hazardous {
+    --aqi-color: #7f1d1d;
+    --aqi-color-dim: rgba(127, 29, 29, 0.1);
+    --aqi-color-glow: rgba(127, 29, 29, 0.2);
+}
+
+/* Thẻ AQI mặc định */
+.sensor-card.aqi::before {
+    background: var(--aqi-color, #cbd5e1);
+    transition: var(--transition);
+}
+.sensor-card.aqi:hover {
+    border-color: var(--aqi-color, #cbd5e1);
+    box-shadow: var(--shadow-hover), 0 0 0 1px var(--aqi-color-dim, rgba(203, 213, 225, 0.2));
+}
+.aqi .sensor-value {
+    color: var(--aqi-color, var(--text-primary));
+    transition: var(--transition);
+}
+.aqi .sensor-icon-wrapper {
+    background: var(--aqi-color-dim, rgba(203, 213, 225, 0.1));
+    transition: var(--transition);
+}
+.aqi .sensor-unit {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--aqi-color, var(--text-secondary));
+    transition: var(--transition);
+}
+
+/* ==========================================================================
+   5. CHARTS ROW — ĐIỀU KHIỂN & ĐỒ THỊ
+   ========================================================================== */
+
+.charts-row {
+    display: grid;
+    grid-template-columns: 1.1fr 1.9fr;
+    gap: 24px;
+    align-items: start;
+}
+
+/* Cột phải chứa header chung + 2 biểu đồ */
+.dual-chart-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Header chung: tiêu đề + nút khoảng thời gian */
+.dual-chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 2px;
+}
+
+/* Mỗi card biểu đồ */
+.chart-card {
+    padding: 16px 20px 14px;
+}
+
+.chart-card:hover {
+    transform: translateY(-2px);
+}
+
+/* Nhãn trên đầu biểu đồ: dot + tên + unit + badges */
+.chart-card-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.chart-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.dot-pm25 { background: var(--accent-cyan); box-shadow: 0 0 6px var(--accent-cyan-glow); }
+.dot-co2  { background: var(--accent-green); box-shadow: 0 0 6px var(--accent-green-glow); }
+
+.chart-card-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.chart-unit {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+/* Badges ngưỡng cảnh báo */
+.chart-threshold-badges {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+    flex-wrap: wrap;
+}
+
+.badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+}
+
+.badge-good     { background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.25); }
+.badge-moderate { background: rgba(234, 179, 8, 0.12);  color: #b45309; border: 1px solid rgba(234, 179, 8, 0.25); }
+.badge-bad      { background: rgba(239, 68, 68, 0.10);  color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.22); }
+
+/* Wrapper canvas — chiều cao cố định */
+.chart-canvas-wrap {
+    position: relative;
+    height: 160px;
+}
+
+/* ==========================================================================
+   6. CONTROL BUTTONS
+   ========================================================================== */
+
+.control-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.control-btn {
+    background-color: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--text-primary);
+    font-family: var(--font-main);
+}
+
+.control-btn:hover {
+    background-color: #f0f4ff;
+    border-color: var(--accent-cyan);
+    box-shadow: 0 4px 14px var(--accent-cyan-glow);
+    transform: translateY(-1px);
+}
+
+.control-btn.active {
+    background: linear-gradient(135deg, var(--accent-cyan-dim), rgba(56, 189, 248, 0.06));
+    border-color: var(--accent-cyan);
+    box-shadow: 0 4px 16px var(--accent-cyan-glow);
+}
+
+.control-btn.active .control-icon { color: var(--accent-cyan); }
+
+.control-btn.power-btn.active {
+    background: linear-gradient(135deg, var(--accent-red-dim), rgba(254, 100, 100, 0.05));
+    border-color: var(--accent-red);
+    box-shadow: 0 4px 16px var(--accent-red-glow);
+}
+
+.control-btn.power-btn.active .control-icon { color: var(--accent-red); }
+
+.control-icon {
+    font-size: 1.4rem;
+    color: var(--text-secondary);
+    transition: var(--transition);
+}
+
+.control-label {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.control-status {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+/* Fan level buttons */
+.fan-level-btn {
+    font-weight: 600 !important;
+    font-size: 0.88rem !important;
+    padding: 14px 8px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center;
+    background-color: #f8fafc !important;
+}
+
+.fan-level-btn:hover {
+    background-color: #f0fdf4 !important;
+    border-color: var(--accent-green) !important;
+    box-shadow: 0 4px 14px var(--accent-green-glow) !important;
+}
+
+.fan-level-btn.active {
+    background: linear-gradient(135deg, var(--accent-green-dim), rgba(52, 211, 153, 0.06)) !important;
+    border-color: var(--accent-green) !important;
+    color: var(--accent-green) !important;
+    box-shadow: 0 4px 16px var(--accent-green-glow) !important;
+}
+
+#btnTimerCycle.active {
+    background: linear-gradient(135deg, var(--accent-cyan-dim), rgba(56, 189, 248, 0.06));
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    box-shadow: 0 4px 16px var(--accent-cyan-glow);
+}
+
+/* ==========================================================================
+   7. SETTINGS GRID — TIMER & LOG
+   ========================================================================== */
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.timer-display-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0;
+}
+
+.countdown-circle {
+    width: 150px;
+    height: 150px;
+    border: 5px solid #e2e8f0;
+    border-top-color: var(--accent-cyan);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    box-shadow: 0 4px 20px rgba(14, 165, 233, 0.12);
+    letter-spacing: -1px;
+}
+
+.timer-options {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    justify-content: center;
+}
+
+.timer-opt-btn {
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    color: var(--text-secondary);
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-weight: 600;
+    font-family: var(--font-main);
+    font-size: 0.85rem;
+    transition: var(--transition);
+}
+
+.timer-opt-btn:hover,
+.timer-opt-btn.active {
+    background: var(--accent-amber);
+    color: #fff;
+    border-color: var(--accent-amber);
+}
+
+/* Log list */
+.log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.log-list::-webkit-scrollbar { width: 4px; }
+.log-list::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 2px;
+}
+
+.log-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border-left: 3px solid #cbd5e1;
+    font-size: 0.83rem;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    color: var(--text-secondary);
+}
+
+.log-item.warn    { border-left-color: var(--accent-amber); background: #fffbeb; color: #92400e; }
+.log-item.danger  { border-left-color: var(--accent-red);   background: #fff5f5; color: #991b1b; }
+.log-item.success { border-left-color: var(--accent-green); background: #f0fdf4; color: #065f46; }
+
+.log-time {
+    color: var(--text-muted);
+    font-weight: 500;
+    white-space: nowrap;
+    margin-left: 12px;
+}
+
+/* ==========================================================================
+   8. SIDEBAR & BRAND
+   ========================================================================== */
+
+.brand {
+    height: 68px;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.brand-logo {
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+    border-radius: var(--radius-sm);
+    box-shadow: 0 4px 12px var(--accent-cyan-glow);
+}
+
+.brand-name {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.nav-list {
+    list-style: none;
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    font-size: 0.92rem;
+    transition: var(--transition);
+}
+
+.nav-link:hover {
+    background-color: #f1f5f9;
+    color: var(--text-primary);
+}
+
+.nav-link.active {
+    background: linear-gradient(90deg, var(--accent-cyan-dim), rgba(14,165,233,0.04));
+    color: var(--accent-cyan);
+    font-weight: 700;
+    border-left: 3px solid var(--accent-cyan);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+/* ==========================================================================
+   9. HAMBURGER & OVERLAY
+   ========================================================================== */
+
+.hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px;
+}
+
+.hamburger span {
+    width: 22px;
+    height: 2px;
+    background-color: var(--text-primary);
+    border-radius: 2px;
+    transition: var(--transition);
+}
+
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    backdrop-filter: blur(4px);
+    z-index: 99;
+}
+
+/* ==========================================================================
+   10. TOAST
+   ========================================================================== */
+
+.toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 9999;
+}
+
+.toast {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    padding: 12px 20px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    transition: opacity 0.3s ease;
+    color: var(--text-primary);
+}
+
+.toast-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    flex-shrink: 0;
+}
+
+.toast.warn   .toast-dot { background: var(--accent-amber); }
+.toast.danger .toast-dot { background: var(--accent-red); }
+
+/* ==========================================================================
+   11. SPEED SLIDER
+   ========================================================================== */
+
+.speed-slider-container {
+    margin-top: 20px;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+}
+
+.slider-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.speed-slider {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 6px;
+    border-radius: 3px;
+    background: #e2e8f0;
+    outline: none;
+    cursor: pointer;
+}
+
+.speed-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    box-shadow: 0 2px 8px var(--accent-cyan-glow);
+    transition: var(--transition);
+}
+
+.speed-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+/* ==========================================================================
+   12. RESPONSIVE
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+    .sensor-grid  { grid-template-columns: repeat(2, 1fr); }
+    .charts-row   { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-overlay.show { display: block; }
+    .main { margin-left: 0; }
+    .hamburger { display: flex; }
+    .header { padding: 0 20px; }
+    .page { padding: 16px; gap: 16px; }
+    .sensor-grid { grid-template-columns: 1fr; }
+    .settings-grid { grid-template-columns: 1fr; }
+    .sensor-value { font-size: 2rem; }
+    .charts-row { grid-template-columns: 1fr; }
+    .chart-threshold-badges { display: none; }
+    .chart-canvas-wrap { height: 130px; }
+}

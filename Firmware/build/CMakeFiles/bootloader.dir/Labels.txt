@@ -1,0 +1,13 @@
+# Target labels
+ bootloader
+# Source files and their labels
+F:/ESP/DATN/build/CMakeFiles/bootloader
+F:/ESP/DATN/build/CMakeFiles/bootloader.rule
+F:/ESP/DATN/build/CMakeFiles/bootloader-complete.rule
+F:/ESP/DATN/build/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule
+F:/ESP/DATN/build/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule
+F:/ESP/DATN/build/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule
+F:/ESP/DATN/build/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule
+F:/ESP/DATN/build/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule
+F:/ESP/DATN/build/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule
+F:/ESP/DATN/build/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AirPurifier Trung Tâm — ESP32 Control</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-logo"></div>
+            <h1 class="brand-name">AirPurifier</h1>
+        </div>
+        <ul class="nav-list">
+            <li><a href="#" class="nav-link active">📊 Dashboard</a></li>
+            <li><a href="#" class="nav-link">⚙️ Thiết bị</a></li>
+        </ul>
+    </aside>
+
+    <div class="main">
+        <header class="header">
+            <button class="hamburger" onclick="toggleSidebar(true)">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="header-title">
+                <h2>Hệ thống giám sát trung tâm</h2>
+                <p id="connectionStatus">Trạng thái: Đang kết nối...</p>
+            </div>
+        </header>
+
+        <main class="page">
+            <section class="sensor-grid">
+                <div class="card sensor-card pm25">
+                    <div class="sensor-header">
+                        <span class="sensor-title">Bụi mịn PM2.5</span>
+                        <div class="sensor-icon-wrapper">✨</div>
+                    </div>
+                    <div class="sensor-value-group">
+                        <span class="sensor-value" id="pm25Value">--</span>
+                        <span class="sensor-unit">µg/m³</span>
+                    </div>
+                </div>
+
+                <div class="card sensor-card co2">
+                    <div class="sensor-header">
+                        <span class="sensor-title">Khí độc CO2</span>
+                        <div class="sensor-icon-wrapper">🌱</div>
+                    </div>
+                    <div class="sensor-value-group">
+                        <span class="sensor-value" id="co2Value">--</span>
+                        <span class="sensor-unit">ppm</span>
+                    </div>
+                </div>
+
+                <div class="card sensor-card aqi" id="aqiCard">
+                    <div class="sensor-header">
+                        <span class="sensor-title">Chỉ số AQI (Bụi mịn)</span>
+                        <div class="sensor-icon-wrapper" id="aqiIcon">🍃</div>
+                    </div>
+                    <div class="sensor-value-group">
+                        <span class="sensor-value" id="aqiValue">--</span>
+                        <span class="sensor-unit" id="aqiStatusText">Đang tải...</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="charts-row">
+                <div class="card">
+                    <h3>Bảng điều khiển thiết bị</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 20px;">Đồng bộ trực tiếp
+                        trạng thái nút bấm phần cứng</p>
+
+                    <div style="margin-bottom: 20px;">
+                        <span class="sensor-title" style="display:block; margin-bottom:8px;">Chế Độ Vận Hành</span>
+                        <button class="control-btn" id="btnMode"
+                            style="width: 100%; flex-direction: row; justify-content: center; gap: 10px; padding: 14px;">
+                            <span class="control-icon">🤖</span>
+                            <span class="control-label" id="txtModeStatus">Chế độ: Thủ công</span>
+                        </button>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <span class="sensor-title" style="display:block; margin-bottom:8px;">Cấp Độ Quạt Hút</span>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                            <button class="control-btn fan-level-btn" data-level="1">💨 Mức 1</button>
+                            <button class="control-btn fan-level-btn" data-level="2">🌪️ Mức 2</button>
+                            <button class="control-btn fan-level-btn" data-level="3">⚡ Mức 3</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="sensor-title" style="display:block; margin-bottom:8px;">Hẹn Giờ Tắt Máy
+                            (Timer)</span>
+                        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 10px;">
+                            <button class="control-btn" id="btnTimerCycle"
+                                style="flex-direction: row; gap: 8px; justify-content: center; width: 100%;">
+                                ⏱️ <span id="txtTimerStatus">Nhấn để hẹn giờ</span>
+                            </button>
+                            <button class="control-btn" id="btnCancelTimer"
+                                style="border-color: rgba(255,92,106,0.3); color: var(--accent-red);">Hủy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CỘT PHẢI: 2 biểu đồ riêng biệt -->
+                <div class="dual-chart-col">
+                    <!-- Header chung -->
+                    <div class="dual-chart-header">
+                        <div>
+                            <h3 style="margin:0;">Đồ thị giám sát</h3>
+                            <p style="font-size:0.82rem; color:var(--text-secondary); margin:3px 0 0;">Biến thiên PM2.5 &amp; CO2 theo thời gian thực</p>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button class="control-btn range-btn" onclick="loadHistory(0.5)" style="padding:6px 12px; font-size:0.78rem;">30 Phút</button>
+                            <button class="control-btn range-btn active" onclick="loadHistory(1)" style="padding:6px 12px; font-size:0.78rem;">1 Giờ</button>
+                            <button class="control-btn range-btn" onclick="loadHistory(6)" style="padding:6px 12px; font-size:0.78rem;">6 Giờ</button>
+                            <button class="control-btn range-btn" onclick="loadHistory(24)" style="padding:6px 12px; font-size:0.78rem;">24 Giờ</button>
+                        </div>
+                    </div>
+
+                    <!-- Biểu đồ PM2.5 -->
+                    <div class="card chart-card">
+                        <div class="chart-card-label">
+                            <span class="chart-dot dot-pm25"></span>
+                            <span class="chart-card-title">Bụi mịn PM2.5</span>
+                            <span class="chart-unit">(µg/m³)</span>
+                            <div class="chart-threshold-badges">
+                                <span class="badge badge-good">≤25 Tốt</span>
+                                <span class="badge badge-moderate">≤50 TB</span>
+                                <span class="badge badge-bad">≤80 Kém</span>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="pm25Chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Biểu đồ CO2 -->
+                    <div class="card chart-card">
+                        <div class="chart-card-label">
+                            <span class="chart-dot dot-co2"></span>
+                            <span class="chart-card-title">Khí CO2</span>
+                            <span class="chart-unit">(ppm)</span>
+                            <div class="chart-threshold-badges">
+                                <span class="badge badge-good">≤800 Tốt</span>
+                                <span class="badge badge-moderate">≤1200 TB</span>
+                                <span class="badge badge-bad">&gt;1200 Cao</span>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="co2Chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="settings-grid">
+                <div class="card"
+                    style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <span class="sensor-title">Thời gian còn lại</span>
+                    <div class="timer-display-wrapper">
+                        <div class="countdown-circle" id="timerDisplay" style="border-top-color: var(--accent-cyan);">
+                            00:00</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Nhật ký vận hành</h3>
+                    <div class="log-list" id="logList">
+                        <div class="log-item success">
+                            <span>Hệ thống trực tuyến. Đã đồng bộ cấu hình 5 chức năng.</span>
+                            <span class="log-time">Vừa xong</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script type="module" src="script.js"></script>
+    <script>
+        function toggleSidebar(open) {
+            const sb = document.getElementById('sidebar');
+            const ov = document.getElementById('sidebarOverlay');
+            sb.classList.toggle('open', open);
+            ov.classList.toggle('show', open);
+        }
+    </script>
+</body>
+
+</html>
